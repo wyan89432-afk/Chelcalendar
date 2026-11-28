@@ -1779,8 +1779,8 @@ function calcM76(all, startIdx) {
 // Group A: Row N Unit + Row N+1 Ten.
 // Group B: Row N+1 Unit + Row N+2 Unit + Row N+2 Ten.
 // Compare both sums modulo 10. Group A uses one line; Group B uses a triangle.
-// Odd blocks: Rows 1–4, 5–8, 9–12...; Even blocks: Rows 2–5, 6–9, 10–13...
-// Each next block advances four rows. A complete four-row block is required.
+// Odd groups: Rows 1–3, 4–6, 7–9...; Even groups: Rows 2–4, 5–7, 8–10...
+// Each group uses three consecutive rows; the next group starts three rows later.
 function analyzeM77(numbers) {
     const arrowLayout = getM72ArrowLayout();
     const renderOptions = {
@@ -1796,14 +1796,14 @@ function analyzeM77(numbers) {
         numbers,
         calcM77(numbers, 0),
         'odd',
-        'M77 Table - Odd (Rows 1–4, 5–8, 9–12, 13–16...)',
+        'M77 Table - Odd (Rows 1–3, 4–6, 7–9, 10–12...)',
         renderOptions
     );
     html += renderWithArrows(
         numbers,
         calcM77(numbers, 1),
         'even',
-        'M77 Table - Even (Rows 2–5, 6–9, 10–13, 14–17...)',
+        'M77 Table - Even (Rows 2–4, 5–7, 8–10, 11–13...)',
         renderOptions
     );
     html += '</div>';
@@ -1813,7 +1813,8 @@ function analyzeM77(numbers) {
 function calcM77(all, startIdx) {
     const TEN = 1, UNIT = 2;
     const results = [];
-    for (let n = startIdx; n + 3 < all.length; n += 4) {
+    // Previous four-row grouping is removed. Process consecutive three-row groups.
+    for (let n = startIdx; n + 2 < all.length; n += 3) {
         const groupADigits = [all[n][UNIT], all[n + 1][TEN]];
         const groupBDigits = [all[n + 1][UNIT], all[n + 2][UNIT], all[n + 2][TEN]];
         const groupASum = groupADigits.reduce((total, digit) => total + parseInt(digit, 10), 0);
@@ -1824,7 +1825,7 @@ function calcM77(all, startIdx) {
         results.push({
             isMatch,
             calculation: {
-                groupLabel: 'Rows ' + (n + 1) + '–' + (n + 4),
+                groupLabel: 'Rows ' + (n + 1) + '–' + (n + 3),
                 detailLines: [
                     'Group A: Row ' + (n + 1) + ' Unit ' + groupADigits[0] +
                         ' + Row ' + (n + 2) + ' Ten ' + groupADigits[1] +
@@ -1845,7 +1846,9 @@ function calcM77(all, startIdx) {
                 {row: n + 2, digit: TEN}
             ],
             arrows: [
+                // Group A: one line joins the two summed digits.
                 {startRow: n, startDigit: UNIT, endRow: n + 1, endDigit: TEN},
+                // Group B: three lines form a triangle around its three summed digits.
                 {startRow: n + 1, startDigit: UNIT, endRow: n + 2, endDigit: UNIT},
                 {startRow: n + 1, startDigit: UNIT, endRow: n + 2, endDigit: TEN},
                 {startRow: n + 2, startDigit: UNIT, endRow: n + 2, endDigit: TEN}
@@ -2320,7 +2323,7 @@ function getTableLogicGuide(title) {
     if (!match) return '';
     const n = match[1].toLowerCase() === '22-new' ? '22-new' : Number(match[1]);
     const guides = {
-        77: "<p><strong>M77 တွင် အုပ်စုတစ်ခုစီသည် Row ၄ တန်းအကျယ်ရှိပြီး နောက်အုပ်စုသို့ စတင် Row ကို ၄ တန်းစီ ရွှေ့တွက်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N Unit + Row N+1 Ten ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၂ လုံးကို Highlight လုပ်ပြီး မျဉ်းတစ်ကြောင်း ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+1 Unit + Row N+2 Unit + Row N+2 Ten ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကို Highlight လုပ်ပြီး တြိဂံပုံ မျဉ်း ၃ ကြောင်း ဆက်ပါတယ်။ Group A နှင့် Group B ၏ နောက်ဆုံးဂဏန်းတူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>အရောင်:</strong> Match ဖြစ်သော အုပ်စုတစ်ခုစီတွင် Group A နှင့် Group B နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်း အသုံးပြုပါတယ်။ Match အသစ်တစ်ခုစီအတွက် Color ကို Loop လုပ်သုံးပါတယ်။</p><p><strong>ဥပမာ Rows 1–4 (646၊ 978၊ 696၊ 898):</strong> Group A = Row 1 Unit 6 + Row 2 Ten 7 = 13 → 3။ Group B = Row 2 Unit 8 + Row 3 Unit 6 + Row 3 Ten 9 = 23 → 3။ 3 = 3 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ Group A ကို မျဉ်းတစ်ကြောင်း၊ Group B ကို တြိဂံပုံ မျဉ်း ၃ ကြောင်း ဆက်ပြီး Group နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပါတယ်။ Row 4 သည် ၄ တန်းအုပ်စု၏ အဆုံးသတ်တန်းဖြစ်ပြီး ပေါင်းတွက်ရာတွင် မပါဝင်ပါ။</p><p><strong>Odd:</strong> Rows 1–4၊ 5–8၊ 9–12၊ 13–16… (Row 1 မှစ၍ ၄ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p><strong>Even:</strong> Rows 2–5၊ 6–9၊ 10–13၊ 14–17… (Row 2 မှစ၍ ၄ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p>Odd နှင့် Even တစ်ခုစီတွင် အုပ်စုအတွက် Row ၄ တန်းပြည့်မှသာ တွက်ပါတယ်။ Row N+3 သည် အုပ်စုတစ်ခု၏ အဆုံးသတ်တန်းဖြစ်ပြီး နောက်အုပ်စုစတင်ရန် နေရာခြားပေးထားသည့် Row ဖြစ်ပါတယ်။ လိုအပ်သော Row ၄ တန်း မပြည့်သည့် နောက်ဆုံးအုပ်စုကို မတွက်ပါ။",
+        77: "<p><strong>M77 တွင် အုပ်စုတစ်ခုစီသည် ဆက်တိုက် Row ၃ တန်းကို အသုံးပြုပြီး နောက်အုပ်စုသို့ စတင် Row ကို ၃ တန်းစီ ရွှေ့တွက်ပါတယ်။ အရင် ၄-row grouping ကို ဖယ်ရှားထားပါတယ်။</strong></p><p><strong>Group A:</strong> Row N Unit + Row N+1 Ten ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၂ လုံးကို Highlight လုပ်ပြီး မျဉ်းတစ်ကြောင်း ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+1 Unit + Row N+2 Unit + Row N+2 Ten ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကို Highlight လုပ်ပြီး တြိဂံပုံ မျဉ်း ၃ ကြောင်း ဆက်ပါတယ်။ Group A နှင့် Group B ၏ နောက်ဆုံးဂဏန်းတူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>အရောင်:</strong> Match ဖြစ်သော Group A နှင့် Group B နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပါတယ်။ Match အုပ်စုတစ်ခုစီအလိုက် အရောင်ကို Loop လုပ်သုံးပါတယ်။</p><p><strong>ဥပမာ Rows 1–3 (646၊ 978၊ 696):</strong> Group A = Row 1 Unit 6 + Row 2 Ten 7 = 13 → 3။ Group B = Row 2 Unit 8 + Row 3 Unit 6 + Row 3 Ten 9 = 23 → 3။ 3 = 3 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ Group A ကို မျဉ်းတစ်ကြောင်း၊ Group B ကို တြိဂံပုံ မျဉ်း ၃ ကြောင်း ဆက်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–3၊ 4–6၊ 7–9၊ 10–12၊ 13–15… (Row 1 မှစပြီး ၃ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p><strong>Even:</strong> Rows 2–4၊ 5–7၊ 8–10၊ 11–13၊ 14–16… (Row 2 မှစပြီး ၃ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p>Odd နှင့် Even တစ်ခုစီတွင် Row ၃ တန်းအပြည့်ကို အုပ်စုတစ်ခုအဖြစ် တွက်ပါတယ်။ နောက်အုပ်စုသို့ Row ၃ တန်းစီ ရွှေ့သဖြင့် အုပ်စုများ မထပ်ပါ။ လိုအပ်သော Row ၃ တန်း မပြည့်သည့် နောက်ဆုံးအုပ်စုကို မတွက်ပါ။",
         76: '<p><strong>M76 တွင် အုပ်စုတစ်ခုစီသည် Row ၆ တန်းအကျယ်ရှိပြီး နောက်အုပ်စုသို့ စတင် Row ကို ၂ တန်းစီ ရွှေ့တွက်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N Unit + Row N+1 Ten + Row N+2 Hundred ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကို ယူပါတယ်။ ဂဏန်း ၃ လုံးကို သက်ဆိုင်ရာအရောင်ဖြင့် Highlight လုပ်ပြီး တြိဂံပုံ မျဉ်း ၃ ကြောင်း ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+5 Hundred + Row N+5 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကို ယူပါတယ်။ ဂဏန်း ၂ လုံးကို Group A နှင့် အရောင်တူ Highlight လုပ်ပြီး မျဉ်းတစ်ကြောင်း ဆက်ပါတယ်။ Group A နှင့် Group B ၏ နောက်ဆုံးရလဒ်တူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>ဥပမာ Rows 1 & 6 (252၊ 895၊ 706၊ 972၊ 629၊ 563):</strong> Group A = Row 1 Unit 2 + Row 2 Ten 9 + Row 3 Hundred 7 = 18 → 8။ Group B = Row 6 Hundred 5 + Row 6 Unit 3 = 8။ 8 = 8 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ Group A ကို တြိဂံမျဉ်း ၃ ကြောင်း၊ Group B ကို Row 6 Hundred နှင့် Unit ကြား မျဉ်းတစ်ကြောင်းဖြင့် ဆက်ပြီး Group နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်း အသုံးပြုပါတယ်။</p><p><strong>Odd:</strong> Rows 1 & 6၊ 3 & 8၊ 5 & 10၊ 7 & 12… (Row 1 မှစ၍ ၂ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p><strong>Even:</strong> Rows 2 & 7၊ 4 & 9၊ 6 & 11၊ 8 & 13… (Row 2 မှစ၍ ၂ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p>Odd နှင့် Even နှစ်ခုစလုံးတွင် Group A နှင့် Group B ၏ နောက်ဆုံးဂဏန်းများ တူညီမှ Match ဖြစ်ပါတယ်။ Match ဖြစ်သောအုပ်စုတိုင်းအတွက် Group A/B နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်းဖြင့် Highlight လုပ်ပါတယ်။ Group A တွင် မျဉ်း ၃ ကြောင်း၊ Group B တွင် Row N+5 ၏ Hundred နှင့် Unit ကြား မျဉ်းတစ်ကြောင်း ဆက်ပါတယ်။ Row ၆ တန်း မပြည့်သည့် နောက်ဆုံးအုပ်စုကို မတွက်ပါ။</p>',
         75: '<p><strong>M75 တွင် အုပ်စုတစ်ခုစီအတွက် Row ၄ တန်းကို အသုံးပြုပြီး နောက်အုပ်စုသို့ စတင် Row ကို ၄ တန်းစီ ရွှေ့တွက်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N Ten + Row N+1 Hundred + Row N+2 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး မျဉ်း ၃ ကြောင်းဖြင့် တြိဂံပုံ ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+2 Hundred + Row N+2 Ten + Row N+3 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကိုလည်း Group A နှင့် အရောင်တူ Highlight လုပ်ပြီး မျဉ်း ၃ ကြောင်းဖြင့် တြိဂံပုံ ဆက်ပါတယ်။ Group A နှင့် Group B ၏ နောက်ဆုံးဂဏန်းတူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>ဥပမာ Rows 1–4 (252၊ 895၊ 706၊ 972):</strong> Group A = Row 1 Ten 5 + Row 2 Hundred 8 + Row 3 Unit 6 = 19 → 9။ Group B = Row 3 Hundred 7 + Row 3 Ten 0 + Row 4 Unit 2 = 9 → 9။ 9 = 9 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ Group နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်းဖြင့် Highlight လုပ်ပြီး သုံးဂဏန်းစီကို မျဉ်း ၃ ကြောင်းစီ ဆက်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–4၊ 5–8၊ 9–12၊ 13–16… (Row 1 မှစ၍ ၄ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p><strong>Even:</strong> Rows 2–5၊ 6–9၊ 10–13၊ 14–17… (Row 2 မှစ၍ ၄ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p>Odd နှင့် Even နှစ်ခုစလုံးတွင် အုပ်စုတစ်ခုစီအတွက် Group A နှင့် Group B ကို သီးခြားတွက်ပြီး နောက်ဆုံးဂဏန်းတူညီမှသာ Match ဖြစ်ပါတယ်။ Match ဖြစ်သည့်အခါ Group A/B နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်း အသုံးပြုပြီး တစ်ခုစီအတွက် မျဉ်း ၃ ကြောင်းဆီ ဆွဲပါတယ်။ အရောင်ကို Match အုပ်စုတစ်ခုစီအလိုက် Loop လုပ်သုံးပါတယ်။ Row ၄ တန်း မပြည့်သည့် နောက်ဆုံးအုပ်စုကို မတွက်ပါ။</p>',
         74: '<p><strong>M74 တွင် Row နှစ်တန်းစီကို အုပ်စုတစ်ခုအဖြစ် အသုံးပြုပြီး နောက်အုပ်စုသို့ စတင် Row ကို ၂ တန်းစီ ရွှေ့တွက်ပါတယ်။</strong></p><p><strong>Group A (မျဉ်းဆက်အုပ်စု):</strong> Row N Ten + Row N+1 Hundred + Row N+1 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကို သက်ဆိုင်ရာအရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး မျဉ်း ၃ ကြောင်းဖြင့် တြိဂံပုံ ဆက်ပါတယ်။</p><p><strong>Group B (မျဉ်းမဆက်အုပ်စု):</strong> Row N Hundred + Row N Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၂ လုံးကို Group A နှင့် မတူသော သီးခြားအရောင်ဖြင့် Highlight လုပ်သော်လည်း မျဉ်းမဆွဲပါ။ Group A နှင့် Group B ၏ နောက်ဆုံးဂဏန်းတူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>ဥပမာ Rows 1–2 (009၊ 514):</strong> Group A = Row 1 Ten 0 + Row 2 Hundred 5 + Row 2 Unit 4 = 9။ Group B = Row 1 Hundred 0 + Row 1 Unit 9 = 9။ 9 = 9 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ Group A ကို မျဉ်း ၃ ကြောင်းဆက်ပြီး Group B ကို အရောင်တူ Highlight သာလုပ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–2၊ 3–4၊ 5–6၊ 7–8… (Row 1 မှစပြီး ၂ တန်းစီ ရွှေ့တွက်ပါတယ်။)</p><p><strong>Even:</strong> Rows 2–3၊ 4–5၊ 6–7၊ 8–9… (Row 2 မှစပြီး ၂ တန်းစီ ရွှေ့တွက်ပါတယ်။)</p><p>Odd နှင့် Even တစ်ခုစီတွင် Row နှစ်တန်း ပြည့်သည့်အုပ်စုများကိုသာ တွက်ပါတယ်။ Match ဖြစ်ပါက Group A နှင့် Group B ကို သီးခြားအရောင်ဖြင့် Highlight လုပ်ပြီး Group A အတွက်သာ မျဉ်း ၃ ကြောင်း ဆွဲပါတယ်။ အရောင်များကို Match အုပ်စုတစ်ခုစီအလိုက် Loop လုပ်သုံးပါတယ်။</p>',
