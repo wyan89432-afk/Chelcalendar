@@ -1523,7 +1523,7 @@ function analyzeM74(numbers) {
         eachMatchIsGroup: true,
         showCalculations: true,
         multiColorHighlights: true,
-        groupedColors: true,
+        groupedColors: false,
         digitCenterX: arrowLayout.digitCenterX,
         rowHeight: arrowLayout.rowHeight
     };
