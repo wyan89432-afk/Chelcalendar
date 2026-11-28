@@ -86,6 +86,7 @@ const m71Container = document.getElementById('m71Container');
 const m72Container = document.getElementById('m72Container');
 const m73Container = document.getElementById('m73Container');
 const m74Container = document.getElementById('m74Container');
+const m75Container = document.getElementById('m75Container');
 
 // Event Listeners
 analyzeBtn.addEventListener('click', analyze);
@@ -195,6 +196,7 @@ function analyze() {
     analyzeM72(validNumbers);
     analyzeM73(validNumbers);
     analyzeM74(validNumbers);
+    analyzeM75(validNumbers);
 }
 
 // ========== M57 LOGIC ==========
@@ -1596,6 +1598,94 @@ function calcM74(all, startIdx) {
 }
 
 
+// ========== M75 LOGIC ==========
+// Group A: Row N Ten + Row N+1 Hundred + Row N+2 Unit.
+// Group B: Row N+2 Hundred + Row N+2 Ten + Row N+3 Unit.
+// Compare both sums modulo 10. Both triangles share one match color.
+// Odd starts at Row 1; Even starts at Row 2; advance by four rows.
+function analyzeM75(numbers) {
+    const arrowLayout = getM72ArrowLayout();
+    const renderOptions = {
+        eachMatchIsGroup: true,
+        showCalculations: true,
+        multiColorHighlights: true,
+        groupedColors: false,
+        digitCenterX: arrowLayout.digitCenterX,
+        rowHeight: arrowLayout.rowHeight
+    };
+    let html = '<div class="split-tables">';
+    html += renderWithArrows(
+        numbers,
+        calcM75(numbers, 0),
+        'odd',
+        'M75 Table - Odd (Rows 1–4, 5–8, 9–12, 13–16...)',
+        renderOptions
+    );
+    html += renderWithArrows(
+        numbers,
+        calcM75(numbers, 1),
+        'even',
+        'M75 Table - Even (Rows 2–5, 6–9, 10–13, 14–17...)',
+        renderOptions
+    );
+    html += '</div>';
+    m75Container.innerHTML = html;
+}
+
+function calcM75(all, startIdx) {
+    const HUNDRED = 0, TEN = 1, UNIT = 2;
+    const results = [];
+
+    for (let n = startIdx; n + 3 < all.length; n += 4) {
+        const groupADigits = [all[n][TEN], all[n + 1][HUNDRED], all[n + 2][UNIT]];
+        const groupBDigits = [all[n + 2][HUNDRED], all[n + 2][TEN], all[n + 3][UNIT]];
+        const groupASum = groupADigits.reduce((total, digit) => total + parseInt(digit, 10), 0);
+        const groupBSum = groupBDigits.reduce((total, digit) => total + parseInt(digit, 10), 0);
+        const groupAResult = groupASum % 10;
+        const groupBResult = groupBSum % 10;
+        const isMatch = groupAResult === groupBResult;
+
+        results.push({
+            isMatch,
+            calculation: {
+                groupLabel: 'Rows ' + (n + 1) + '–' + (n + 4),
+                detailLines: [
+                    'Group A: Row ' + (n + 1) + ' Ten ' + groupADigits[0] +
+                        ' + Row ' + (n + 2) + ' Hundred ' + groupADigits[1] +
+                        ' + Row ' + (n + 3) + ' Unit ' + groupADigits[2] +
+                        ' = ' + groupASum + ' → ' + groupAResult,
+                    'Group B: Row ' + (n + 3) + ' Hundred ' + groupBDigits[0] +
+                        ' + Row ' + (n + 3) + ' Ten ' + groupBDigits[1] +
+                        ' + Row ' + (n + 4) + ' Unit ' + groupBDigits[2] +
+                        ' = ' + groupBSum + ' → ' + groupBResult,
+                    groupAResult + (isMatch ? ' = ' : ' ≠ ') + groupBResult +
+                        ' → ' + (isMatch ? 'MATCH' : 'No match')
+                ]
+            },
+            highlights: [
+                {row: n, digit: TEN, group: 'A'},
+                {row: n + 1, digit: HUNDRED, group: 'A'},
+                {row: n + 2, digit: UNIT, group: 'A'},
+                {row: n + 2, digit: HUNDRED, group: 'B'},
+                {row: n + 2, digit: TEN, group: 'B'},
+                {row: n + 3, digit: UNIT, group: 'B'}
+            ],
+            arrows: [
+                // Group A triangle.
+                {startRow: n, startDigit: TEN, endRow: n + 1, endDigit: HUNDRED, group: 'A'},
+                {startRow: n, startDigit: TEN, endRow: n + 2, endDigit: UNIT, group: 'A'},
+                {startRow: n + 1, startDigit: HUNDRED, endRow: n + 2, endDigit: UNIT, group: 'A'},
+                // Group B triangle.
+                {startRow: n + 2, startDigit: HUNDRED, endRow: n + 2, endDigit: TEN, group: 'B'},
+                {startRow: n + 2, startDigit: HUNDRED, endRow: n + 3, endDigit: UNIT, group: 'B'},
+                {startRow: n + 2, startDigit: TEN, endRow: n + 3, endDigit: UNIT, group: 'B'}
+            ]
+        });
+    }
+    return results;
+}
+
+
 // ========== UTILITIES ==========
 function getOddEvenNumbers(numbers) {
     const oddNumbers = [];   // Rows 1, 3, 5... (index 0, 2, 4...)
@@ -2057,10 +2147,11 @@ function calcM13(all, startIdx) {
 // ========== USER-FRIENDLY TABLE LOGIC GUIDES ==========
 
 function getTableLogicGuide(title) {
-    const match = title.match(/M(74|73|72|71|70|69|68|67|66|65|64|63|62|61|60|59|58|57|56|55|54|53|52|51|50|49|48|47|46|45|44|43|42|41|40|39|38|37|36|35|34|33|32|31|30|29|28|27|26|25|23|22-New|22|21|20|19|18|17|16|15|14|13|12|11|10|[1-9])/i);
+    const match = title.match(/M(75|74|73|72|71|70|69|68|67|66|65|64|63|62|61|60|59|58|57|56|55|54|53|52|51|50|49|48|47|46|45|44|43|42|41|40|39|38|37|36|35|34|33|32|31|30|29|28|27|26|25|23|22-New|22|21|20|19|18|17|16|15|14|13|12|11|10|[1-9])/i);
     if (!match) return '';
     const n = match[1].toLowerCase() === '22-new' ? '22-new' : Number(match[1]);
     const guides = {
+        75: '<p><strong>M75 တွင် အုပ်စုတစ်ခုစီအတွက် Row ၄ တန်းကို အသုံးပြုပြီး နောက်အုပ်စုသို့ စတင် Row ကို ၄ တန်းစီ ရွှေ့တွက်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N Ten + Row N+1 Hundred + Row N+2 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး မျဉ်း ၃ ကြောင်းဖြင့် တြိဂံပုံ ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+2 Hundred + Row N+2 Ten + Row N+3 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကိုလည်း Group A နှင့် အရောင်တူ Highlight လုပ်ပြီး မျဉ်း ၃ ကြောင်းဖြင့် တြိဂံပုံ ဆက်ပါတယ်။ Group A နှင့် Group B ၏ နောက်ဆုံးဂဏန်းတူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>ဥပမာ Rows 1–4 (252၊ 895၊ 706၊ 972):</strong> Group A = Row 1 Ten 5 + Row 2 Hundred 8 + Row 3 Unit 6 = 19 → 9။ Group B = Row 3 Hundred 7 + Row 3 Ten 0 + Row 4 Unit 2 = 9 → 9။ 9 = 9 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ Group နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်းဖြင့် Highlight လုပ်ပြီး သုံးဂဏန်းစီကို မျဉ်း ၃ ကြောင်းစီ ဆက်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–4၊ 5–8၊ 9–12၊ 13–16… (Row 1 မှစ၍ ၄ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p><strong>Even:</strong> Rows 2–5၊ 6–9၊ 10–13၊ 14–17… (Row 2 မှစ၍ ၄ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p>Odd နှင့် Even နှစ်ခုစလုံးတွင် အုပ်စုတစ်ခုစီအတွက် Group A နှင့် Group B ကို သီးခြားတွက်ပြီး နောက်ဆုံးဂဏန်းတူညီမှသာ Match ဖြစ်ပါတယ်။ Match ဖြစ်သည့်အခါ Group A/B နှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်း အသုံးပြုပြီး တစ်ခုစီအတွက် မျဉ်း ၃ ကြောင်းဆီ ဆွဲပါတယ်။ အရောင်ကို Match အုပ်စုတစ်ခုစီအလိုက် Loop လုပ်သုံးပါတယ်။ Row ၄ တန်း မပြည့်သည့် နောက်ဆုံးအုပ်စုကို မတွက်ပါ။</p>',
         74: '<p><strong>M74 တွင် Row နှစ်တန်းစီကို အုပ်စုတစ်ခုအဖြစ် အသုံးပြုပြီး နောက်အုပ်စုသို့ စတင် Row ကို ၂ တန်းစီ ရွှေ့တွက်ပါတယ်။</strong></p><p><strong>Group A (မျဉ်းဆက်အုပ်စု):</strong> Row N Ten + Row N+1 Hundred + Row N+1 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကို သက်ဆိုင်ရာအရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး မျဉ်း ၃ ကြောင်းဖြင့် တြိဂံပုံ ဆက်ပါတယ်။</p><p><strong>Group B (မျဉ်းမဆက်အုပ်စု):</strong> Row N Hundred + Row N Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၂ လုံးကို Group A နှင့် မတူသော သီးခြားအရောင်ဖြင့် Highlight လုပ်သော်လည်း မျဉ်းမဆွဲပါ။ Group A နှင့် Group B ၏ နောက်ဆုံးဂဏန်းတူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>ဥပမာ Rows 1–2 (009၊ 514):</strong> Group A = Row 1 Ten 0 + Row 2 Hundred 5 + Row 2 Unit 4 = 9။ Group B = Row 1 Hundred 0 + Row 1 Unit 9 = 9။ 9 = 9 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ Group A ကို မျဉ်း ၃ ကြောင်းဆက်ပြီး Group B ကို အရောင်တူ Highlight သာလုပ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–2၊ 3–4၊ 5–6၊ 7–8… (Row 1 မှစပြီး ၂ တန်းစီ ရွှေ့တွက်ပါတယ်။)</p><p><strong>Even:</strong> Rows 2–3၊ 4–5၊ 6–7၊ 8–9… (Row 2 မှစပြီး ၂ တန်းစီ ရွှေ့တွက်ပါတယ်။)</p><p>Odd နှင့် Even တစ်ခုစီတွင် Row နှစ်တန်း ပြည့်သည့်အုပ်စုများကိုသာ တွက်ပါတယ်။ Match ဖြစ်ပါက Group A နှင့် Group B ကို သီးခြားအရောင်ဖြင့် Highlight လုပ်ပြီး Group A အတွက်သာ မျဉ်း ၃ ကြောင်း ဆွဲပါတယ်။ အရောင်များကို Match အုပ်စုတစ်ခုစီအလိုက် Loop လုပ်သုံးပါတယ်။</p>',
         73: '<p><strong>M73 တွင် အုပ်စုတစ်ခုစီကို Row ၃ တန်းအသုံးပြုပြီး နောက်အုပ်စုသို့ စတင် Row ကို ၄ တန်းစီ ရွှေ့တွက်ပါတယ်။</strong></p><p><strong>ပထမပေါင်းအုပ်စု (Group A):</strong> Row N Ten + Row N+1 Hundred + Row N+1 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၃ လုံးကို သက်ဆိုင်ရာအရောင်ဖြင့် Highlight လုပ်ပြီး မျဉ်း ၃ ကြောင်းဖြင့် တြိဂံပုံ ဆက်ပါတယ်။</p><p><strong>ဒုတိယပေါင်းအုပ်စု (Group B):</strong> Row N+2 Ten + Row N+2 Unit ကို ပေါင်းပါတယ်။ 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပါတယ်။ ဒီဂဏန်း ၂ လုံးကိုလည်း သီးခြားအရောင်ဖြင့် Highlight လုပ်ပြီး မျဉ်းတစ်ကြောင်း ဆက်ပါတယ်။ Group A နှင့် Group B ၏ နောက်ဆုံးဂဏန်း တူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>ဥပမာ Rows 1–3 (706၊ 972၊ 629):</strong> Group A = Row 1 Ten 0 + Row 2 Hundred 9 + Row 2 Unit 2 = 11 → 1။ Group B = Row 3 Ten 2 + Row 3 Unit 9 = 11 → 1။ 1 = 1 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ Group A ကို မျဉ်း ၃ ကြောင်းဖြင့် တြိဂံပုံဆက်ပြီး Group B ကို မျဉ်းတစ်ကြောင်းဖြင့် ဆက်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–3၊ 5–7၊ 9–11၊ 13–15… (စတင် Row 1 မှစ၍ ၄ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p><strong>Even:</strong> Rows 2–4၊ 6–8၊ 10–12၊ 14–16… (စတင် Row 2 မှစ၍ ၄ Row စီ ရွှေ့တွက်ပါတယ်။)</p><p>Odd နှင့် Even နှစ်ခုစလုံးတွင် Group A ၏ နောက်ဆုံးဂဏန်းနှင့် Group B ၏ နောက်ဆုံးဂဏန်း တူညီမှသာ Match ဖြစ်ပါတယ်။ Match ဖြစ်သော Group A နှင့် Group B ကို အရောင်မတူ သီးခြား Highlight လုပ်ပြီး သတ်မှတ်ထားသည့် မျဉ်းများကို ဆွဲပါတယ်။ အရောင်များကို အုပ်စုတစ်ခုစီအလိုက် Loop လုပ်သုံးပါတယ်။ လိုအပ်သော Row ၃ တန်း မပြည့်သည့် နောက်ဆုံးအုပ်စုကို မတွက်ပါ။</p>',
         72: '<p><strong>M72 တွင် Row N မှ စတင်၍ အုပ်စုတစ်ခုစီကို Row တစ်တန်းစီ ရွှေ့ပြီး စစ်ဆေးပါတယ်။</strong></p><p><strong>ပေါင်းအုပ်စု:</strong> Row N ၏ Unit digit + Row N+2 ၏ Ten digit ကို ပေါင်းပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံး Unit digit ကိုသာ ယူပါတယ် (ပေါင်းလဒ် % 10)။ ဒီ digit နှစ်လုံးကို သက်ဆိုင်ရာအရောင်ဖြင့် Highlight လုပ်ပြီး မျဉ်းတစ်ကြောင်းတည်း ဆက်ပါတယ်။</p><p><strong>နှိုင်းယှဉ်အုပ်စု:</strong> Row N+3 ၏ Unit digit တစ်လုံးကို ယူပြီး ပေါင်းအုပ်စုရလဒ်နှင့် နှိုင်းယှဉ်ပါတယ်။ ဒီ digit တစ်လုံးကို ပေါင်းအုပ်စုနှင့် မျဉ်းမဆက်ဘဲ Match ဖြစ်ပါက အရောင်တူ Highlight သာ လုပ်ပါတယ်။ နောက်ဆုံးရလဒ်နှစ်ခု တူညီမှ Match ဖြစ်ပါတယ်။</p><p><strong>ဥပမာ:</strong> Row 1 Unit 2 + Row 3 Ten 8 = 10 → 0။ 10 ကျော်သဖြင့် နောက်ဆုံး Unit digit 0 ကို ယူပါတယ်။ Row 4 Unit 0 နှင့် တူညီသောကြောင့် Match ဖြစ်ပါတယ်။ မျဉ်းကို Row 1 Unit နှင့် Row 3 Ten ကြားတွင်သာ ဆက်ပြီး Row 4 Unit ကို သီးခြား Highlight လုပ်ပါတယ်။</p><p><strong>Odd:</strong> Row 1 မှ စပြီး Rows 1 & 4၊ 2 & 5၊ 3 & 6၊ 4 & 7… ကို တစ်တန်းစီ ရွှေ့စစ်ပါတယ်။</p><p><strong>Even:</strong> Row 2 မှ စပြီး Rows 2 & 5၊ 3 & 6၊ 4 & 7၊ 5 & 8… ကို တစ်တန်းစီ ရွှေ့စစ်ပါတယ်။</p><p>Odd နှင့် Even နှစ်ခုစလုံးတွင် အုပ်စုတစ်ခုစီ၏ Row N Unit + Row N+2 Ten ကို ပေါင်းပြီး Row N+3 Unit နှင့် တိုက်စစ်ပါတယ်။ Row N+3 မရှိသည့် နောက်ဆုံးအုပ်စုကို မတွက်ပါ။ Match ဖြစ်သော Group တစ်ခုစီကို အရောင် Loop ဖြင့် Highlight လုပ်ပြီး ပေါင်းအုပ်စု digit နှစ်လုံးကိုသာ မျဉ်းဆက်ပါတယ်။</p>',
