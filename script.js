@@ -1808,7 +1808,8 @@ function calcM79(all, startIdx) {
     const results = [];
     // Anchor begins at Row 3 for Odd and Row 4 for Even, then advances by three rows.
     for (let anchor = startIdx + 2; anchor + 1 < all.length; anchor += 3) {
-        const groupARows = [anchor - 2, anchor, anchor + 1];
+        const previousRow = anchor === startIdx + 2 ? anchor - 2 : anchor - 3;
+        const groupARows = [previousRow, anchor, anchor + 1];
         const groupADigits = groupARows.map(row => all[row][UNIT]);
         const groupBDigits = [all[anchor][HUNDRED], all[anchor][TEN]];
         const groupASum = groupADigits.reduce((total, digit) => total + parseInt(digit, 10), 0);
