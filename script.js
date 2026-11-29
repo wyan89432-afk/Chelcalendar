@@ -99,6 +99,7 @@ const m85Container = document.getElementById('m85Container');
 const m86Container = document.getElementById('m86Container');
 const m87Container = document.getElementById('m87Container');
 const m89Container = document.getElementById('m89Container');
+const m90Container = document.getElementById('m90Container');
 const m83Container = document.getElementById('m83Container');
 
 // Event Listeners
@@ -223,6 +224,7 @@ function analyze() {
     analyzeM86(validNumbers);
     analyzeM87(validNumbers);
     analyzeM89(validNumbers);
+    analyzeM90(validNumbers);
 }
 
 // ========== M57 LOGIC ==========
@@ -2959,14 +2961,71 @@ function calcM89(all, startIdx) {
     return results;
 }
 
+
+// ========== M90 LOGIC ==========
+// Group A: Row N Hundred + Row N+1 Ten.
+// Group B: Row N+1 Unit + Row N+2 Unit + Row N+2 Ten.
+// Compare both sums modulo 10. Odd starts at Row 1; Even starts at Row 2.
+// Each new group advances by two rows, so the endpoint rows overlap.
+function analyzeM90(numbers) {
+    const layout = getM72ArrowLayout();
+    const options = { eachMatchIsGroup: true, showCalculations: true, multiColorHighlights: true, groupedColors: false, digitCenterX: layout.digitCenterX, rowHeight: layout.rowHeight };
+    let html = '<div class="split-tables">';
+    html += renderWithArrows(numbers, calcM90(numbers, 0), 'odd', 'M90 Table - Odd (Rows 1 & 3; 3 & 5; 5 & 7...)', options);
+    html += renderWithArrows(numbers, calcM90(numbers, 1), 'even', 'M90 Table - Even (Rows 2 & 4; 4 & 6; 6 & 8...)', options);
+    html += '</div>';
+    m90Container.innerHTML = html;
+}
+
+function calcM90(all, startIdx) {
+    const HUNDRED = 0, TEN = 1, UNIT = 2;
+    const results = [];
+    for (let n = startIdx; n + 2 < all.length; n += 2) {
+        const groupADigits = [all[n][HUNDRED], all[n + 1][TEN]];
+        const groupBDigits = [all[n + 1][UNIT], all[n + 2][UNIT], all[n + 2][TEN]];
+        const sumA = groupADigits.reduce((total, digit) => total + parseInt(digit, 10), 0);
+        const sumB = groupBDigits.reduce((total, digit) => total + parseInt(digit, 10), 0);
+        const resultA = sumA % 10, resultB = sumB % 10;
+        const isMatch = resultA === resultB;
+        const groupARows = [n, n + 1], groupADigitPositions = [HUNDRED, TEN];
+        const groupBRows = [n + 1, n + 2, n + 2], groupBDigitPositions = [UNIT, UNIT, TEN];
+        results.push({
+            isMatch,
+            calculation: {
+                groupLabel: 'Rows ' + (n + 1) + ' & ' + (n + 3),
+                detailLines: [
+                    'Group A: Row ' + (n + 1) + ' Hundred ' + groupADigits[0] + ' + Row ' + (n + 2) + ' Ten ' + groupADigits[1] + ' = ' + sumA + ' → ' + resultA,
+                    'Group B: Row ' + (n + 2) + ' Unit ' + groupBDigits[0] + ' + Row ' + (n + 3) + ' Unit ' + groupBDigits[1] + ' + Row ' + (n + 3) + ' Ten ' + groupBDigits[2] + ' = ' + sumB + ' → ' + resultB,
+                    resultA + (isMatch ? ' = ' : ' ≠ ') + resultB + ' → ' + (isMatch ? 'MATCH' : 'No match')
+                ],
+                leftLabel: 'Group A', leftDigits: groupADigits, leftSum: sumA, leftResult: resultA,
+                rightLabel: 'Group B', rightDigits: groupBDigits, rightSum: sumB, rightResult: resultB
+            },
+            highlights: [
+                ...groupARows.map((row, i) => ({row, digit: groupADigitPositions[i]})),
+                ...groupBRows.map((row, i) => ({row, digit: groupBDigitPositions[i]}))
+            ],
+            arrows: [
+                {startRow: groupARows[0], startDigit: groupADigitPositions[0], endRow: groupARows[1], endDigit: groupADigitPositions[1]},
+                // Three edges connect Group B as a triangle.
+                {startRow: groupBRows[0], startDigit: groupBDigitPositions[0], endRow: groupBRows[1], endDigit: groupBDigitPositions[1]},
+                {startRow: groupBRows[1], startDigit: groupBDigitPositions[1], endRow: groupBRows[2], endDigit: groupBDigitPositions[2]},
+                {startRow: groupBRows[2], startDigit: groupBDigitPositions[2], endRow: groupBRows[0], endDigit: groupBDigitPositions[0]}
+            ]
+        });
+    }
+    return results;
+}
+
 // ========== USER-FRIENDLY TABLE LOGIC GUIDES ==========
 
 
 function getTableLogicGuide(title) {
-    const match = title.match(/M(89|87|86|85|84|83|82|78|77|76|75|74|73|72|71|70|69|68|67|66|65|64|63|62|61|60|59|58|57|56|55|54|53|52|51|50|49|48|47|46|45|44|43|42|41|40|39|38|37|36|35|34|33|32|31|30|29|28|27|26|25|23|22-New|22|21|20|19|18|17|16|15|14|13|12|11|10|[1-9])/i);
+    const match = title.match(/M(90|89|87|86|85|84|83|82|78|77|76|75|74|73|72|71|70|69|68|67|66|65|64|63|62|61|60|59|58|57|56|55|54|53|52|51|50|49|48|47|46|45|44|43|42|41|40|39|38|37|36|35|34|33|32|31|30|29|28|27|26|25|23|22-New|22|21|20|19|18|17|16|15|14|13|12|11|10|[1-9])/i);
     if (!match) return '';
     const n = match[1].toLowerCase() === '22-new' ? '22-new' : Number(match[1]);
     const guides = {
+        90: '<p><strong>M90 တွင် Group A နှင့် Group B တို့၏ ပေါင်းလဒ်နောက်ဆုံးဂဏန်းများကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံးဂဏန်း (% 10) ကိုယူပြီး ရလဒ်တူညီလျှင် Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Hundred digit + Row N+1 ၏ Ten digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၂ လုံးကို Solid Line တစ်ကြောင်း ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+1 ၏ Unit digit + Row N+2 ၏ Unit digit + Row N+2 ၏ Ten digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၃ လုံးကို တြိဂံပုံ Solid Line ၃ ကြောင်း ဆက်ပါတယ်။</p><p>Match ဖြစ်လျှင် Group A နှင့် Group B ကို အမြဲတမ်း အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး Match အုပ်စုတစ်ခုစီတွင် အရောင်ကို Loop လုပ်သုံးပါတယ်။</p><p><strong>Odd:</strong> Rows 1 & 3; 3 & 5; 5 & 7; 7 & 9…</p><p><strong>Even:</strong> Rows 2 & 4; 4 & 6; 6 & 8; 8 & 10…</p><p>Odd ကို Row 1 မှ၊ Even ကို Row 2 မှ စတင်ပြီး အုပ်စုအသစ်တစ်ခုစီသို့ 2 Row စီ ရွှေ့ပါတယ်။ လိုအပ်သော Row ၃ တန်းပြည့်မှ တွက်ချက်ပါတယ်။</p>',
         89: '<p><strong>M89 တွင် Group A နှင့် Group B ဂဏန်း ၄ လုံးစီ၏ ပေါင်းလဒ်နောက်ဆုံးဂဏန်းများကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံးဂဏန်း (% 10) ကိုယူပြီး တူညီမှ Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Ten digit + Row N+1 ၏ Hundred, Ten, Unit digit သုံးလုံးကို ပေါင်းပါတယ်။ ဂဏန်း ၄ လုံးကို အစဉ်လိုက် Solid Line ၃ ကြောင်း ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+2 ၏ Ten digit + Row N+3 ၏ Hundred, Ten digit + Row N+4 ၏ Ten digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၄ လုံးကိုလည်း အစဉ်လိုက် Solid Line ၃ ကြောင်း ဆက်ပါတယ်။ Match ဖြစ်လျှင် Group A နှင့် Group B ကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး နောက် Match များတွင် အရောင်ကို Loop လုပ်သုံးပါတယ်။</p><p><strong>Odd:</strong> Rows 1–5; 6–10; 11–15…</p><p><strong>Even:</strong> Rows 2–6; 7–11; 12–16…</p><p>Odd ကို Row 1 မှ၊ Even ကို Row 2 မှ စတင်ပြီး အုပ်စုတစ်ခုစီကို 5 Row စီ ရွှေ့ပါတယ်။ လိုအပ်သော Row ၅ တန်းပြည့်မှ တွက်ချက်ပါတယ်။</p>',
         87: '<p><strong>M87 တွင် Group A ဂဏန်း ၄ လုံး၏ ပေါင်းလဒ်နောက်ဆုံးဂဏန်းနှင့် Group B ဂဏန်းတစ်လုံးကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပြီး ရလဒ်တူညီမှ Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Hundred digit + Row N+1 ၏ Ten digit + Row N+2 ၏ Ten digit + Row N+2 ၏ Unit digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၄ လုံးကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး အစဉ်လိုက် Solid Line ၃ ကြောင်း ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+3 ၏ Ten digit တစ်လုံးကို ယူပါတယ်။ Group A နှင့် အရောင်တူ Highlight လုပ်ပေမယ့် တစ်လုံးတည်းဖြစ်သောကြောင့် Line မဆွဲပါ။</p><p><strong>ဥပမာ:</strong> Row 1 Hundred 8 + Row 2 Ten 4 + Row 3 Ten 5 + Row 3 Unit 2 = 19 → 9။ Row 4 Ten 9 ဖြစ်သောကြောင့် 9 = 9၊ Match ဖြစ်ပါတယ်။ Group A ၏ 8, 4, 5, 2 ကို အစဉ်လိုက် Line ၃ ကြောင်းဆက်ပြီး Group B ရှိ 9 ကို Line မပါဘဲ အရောင်တူ Highlight လုပ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–4; Rows 3–6; Rows 5–8…</p><p><strong>Even:</strong> Rows 2–5; Rows 4–7; Rows 6–9…</p><p>Odd ကို Row 1 မှ၊ Even ကို Row 2 မှ စတင်ပြီး အုပ်စုအသစ်တစ်ခုစီသို့ 2 Row စီ ရွှေ့ပါတယ်။ Group A နှင့် Group B အတွက် လိုအပ်သော Row လေးတန်း အပြည့်ရှိသည့်အခါ တွက်ချက်ပါတယ်။ Match ဖြစ်သော Group A နှင့် Group B ကို အရောင်တစ်ရောင်တည်း အသုံးပြုပြီး အရောင်ကို Loop လုပ်သုံးပါတယ်။</p>',
         86: '<p><strong>M86 တွင် Group A ဂဏန်း ၄ လုံး၏ ပေါင်းလဒ်နောက်ဆုံးဂဏန်းနှင့် Group B ဂဏန်းတစ်လုံးကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာ ယူပြီး ရလဒ်တူညီမှ Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Hundred digit + Row N+1 ၏ Hundred digit + Row N+1 ၏ Ten digit + Row N+2 ၏ Ten digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၄ လုံးကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး အစဉ်လိုက် Solid Line ၃ ကြောင်း ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+3 ၏ Hundred digit တစ်လုံးကို ယူပါတယ်။ Group A နှင့် အရောင်တူ Highlight လုပ်ပေမယ့် တစ်လုံးတည်းဖြစ်သောကြောင့် Line မဆွဲပါ။</p><p><strong>ဥပမာ:</strong> Row 1 Hundred 8 + Row 2 Hundred 1 + Row 2 Ten 4 + Row 3 Ten 5 = 18 → 8။ Row 4 Hundred 8 ဖြစ်သောကြောင့် 8 = 8၊ Match ဖြစ်ပါတယ်။ Group A ၏ 8, 1, 4, 5 ကို အစဉ်လိုက် Line ၃ ကြောင်းဆက်ပြီး Group B ရှိ 8 ကို Line မပါဘဲ အရောင်တူ Highlight လုပ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–4; Rows 3–6; Rows 5–8…</p><p><strong>Even:</strong> Rows 2–5; Rows 4–7; Rows 6–9…</p><p>Odd ကို Row 1 မှ၊ Even ကို Row 2 မှ စတင်ပြီး အုပ်စုအသစ်တစ်ခုစီသို့ 2 Row စီ ရွှေ့ပါတယ်။ Group A နှင့် Group B အတွက် လိုအပ်သော Row လေးတန်း အပြည့်ရှိသည့်အခါ တွက်ချက်ပါတယ်။ Match ဖြစ်သော Group A နှင့် Group B ကို အရောင်တစ်ရောင်တည်း အသုံးပြုပြီး အရောင်ကို Loop လုပ်သုံးပါတယ်။</p>',
