@@ -3591,8 +3591,6 @@ function calcM98(all, startIdx) {
                 {row: n + 2, digit: UNIT, group: 'B'}
             ],
             arrows: [
-                // Group A: direct connection from Hundred to Unit, bypassing Ten.
-                {startRow: n, startDigit: HUNDRED, endRow: n, endDigit: UNIT, group: 'A'},
                 // Group B: four digits connected in sequence by three solid lines.
                 {startRow: n, startDigit: TEN, endRow: n + 2, endDigit: HUNDRED, group: 'B'},
                 {startRow: n + 2, startDigit: HUNDRED, endRow: n + 2, endDigit: TEN, group: 'B'},
