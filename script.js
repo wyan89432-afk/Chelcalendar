@@ -3891,7 +3891,7 @@ function analyzeM105(numbers) {
         eachMatchIsGroup: true,
         showCalculations: true,
         multiColorHighlights: true,
-        groupedColors: true,
+        groupedColors: false,
         reportShowText: 'Show Calculate Report',
         reportHideText: 'Hide Calculate Report',
         logicShowText: 'View Table Logic',
@@ -3921,7 +3921,6 @@ function calcM105(all, startIdx) {
         const isMatch = resultA === resultB;
         results.push({
             isMatch,
-            colorGroups: ['A', 'B'],
             calculation: {
                 groupLabel: 'Rows ' + (n + 1) + ', ' + (n + 2) + ', ' + (n + 3),
                 detailLines: [
