@@ -3735,7 +3735,7 @@ function calcM100(all, startIdx) {
 // ========== M101 LOGIC ==========
 // Group A: Row N Unit + Row N+1 Ten + Row N+2 Unit (triangle).
 // Group B: Row N+2 Hundred (single digit; highlight only, no line).
-// Compare Group A sum's last digit with Group B. Groups advance by three rows.
+// Compare Group A sum's last digit with Group B. Groups overlap and advance by two rows.
 function analyzeM101(numbers) {
     const layout = getM72ArrowLayout();
     const options = {
@@ -3748,9 +3748,9 @@ function analyzeM101(numbers) {
     };
     let html = '<div class="split-tables">';
     html += renderWithArrows(numbers, calcM101(numbers, 0), 'odd',
-        'M101 Table - Odd (Rows 1–3, 4–6, 7–9, 10–12...)', options);
+        'M101 Table - Odd (Rows 1&3, 3&5, 5&7, 7&9...)', options);
     html += renderWithArrows(numbers, calcM101(numbers, 1), 'even',
-        'M101 Table - Even (Rows 2–4, 5–7, 8–10, 11–13...)', options);
+        'M101 Table - Even (Rows 2&4, 4&6, 6&8, 8&10...)', options);
     html += '</div>';
     m101Container.innerHTML = html;
 }
@@ -3758,7 +3758,7 @@ function analyzeM101(numbers) {
 function calcM101(all, startIdx) {
     const HUNDRED = 0, TEN = 1, UNIT = 2;
     const results = [];
-    for (let n = startIdx; n + 2 < all.length; n += 3) {
+    for (let n = startIdx; n + 2 < all.length; n += 2) {
         const groupADigits = [
             parseInt(all[n][UNIT], 10),
             parseInt(all[n + 1][TEN], 10),
@@ -3809,7 +3809,7 @@ function getTableLogicGuide(title) {
     if (!match) return '';
     const n = match[1].toLowerCase() === '22-new' ? '22-new' : Number(match[1]);
     const guides = {
-        101: '<p><strong>M101 တွင် Group A ပေါင်းလဒ်၏ နောက်ဆုံးဂဏန်းနှင့် Group B တစ်လုံးတည်းကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာယူပြီး တူညီလျှင် Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Unit digit + Row N+1 ၏ Ten digit + Row N+2 ၏ Unit digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၃ လုံးကို တြိဂံပုံ Solid Line ၃ ကြောင်းဖြင့် ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+2 ၏ Hundred digit တစ်လုံးကို ယူပါတယ်။ တစ်လုံးတည်းဖြစ်သောကြောင့် Line မဆွဲဘဲ Match ဖြစ်လျှင် Group A နှင့် အရောင်တူ Highlight လုပ်ပါတယ်။</p><p><strong>ဥပမာ Rows 1–3 (214၊ 479၊ 615):</strong> Group A = Row 1 Unit 4 + Row 2 Ten 7 + Row 3 Unit 5 = 16 → 6။ Group B = Row 3 Hundred 6။ 6 = 6 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ 4၊ 7၊ 5 ကို တြိဂံပုံ Solid Line ၃ ကြောင်းဖြင့် ဆက်ပြီး Group B ရှိ 6 ကို Line မပါဘဲ အရောင်တူ Highlight လုပ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–3၊ 4–6၊ 7–9၊ 10–12…</p><p><strong>Even:</strong> Rows 2–4၊ 5–7၊ 8–10၊ 11–13…</p><p>Odd ကို Row 1 မှ၊ Even ကို Row 2 မှ စတင်ပြီး နောက်အုပ်စုတိုင်း 3 Row စီ ရွှေ့ပါတယ်။ သက်ဆိုင်ရာ Row ၃ တန်း အပြည့်ရှိမှ တွက်ချက်ပါတယ်။ Match ဖြစ်သော Group A နှင့် Group B ကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး Match အုပ်စုအသစ်တိုင်းတွင် အရောင်များကို Loop လုပ်သုံးပါတယ်။</p>',
+        101: '<p><strong>M101 တွင် Group A ပေါင်းလဒ်၏ နောက်ဆုံးဂဏန်းနှင့် Group B တစ်လုံးတည်းကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံး Unit digit (% 10) ကိုသာယူပြီး တူညီလျှင် Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Unit digit + Row N+1 ၏ Ten digit + Row N+2 ၏ Unit digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၃ လုံးကို တြိဂံပုံ Solid Line ၃ ကြောင်းဖြင့် ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+2 ၏ Hundred digit တစ်လုံးကို ယူပါတယ်။ တစ်လုံးတည်းဖြစ်သောကြောင့် Line မဆွဲဘဲ Match ဖြစ်လျှင် Group A နှင့် အရောင်တူ Highlight လုပ်ပါတယ်။</p><p><strong>ဥပမာ Rows 1&3 (214၊ 615):</strong> Group A = Row 1 Unit 4 + Row 2 Ten 7 + Row 3 Unit 5 = 16 → 6။ Group B = Row 3 Hundred 6။ 6 = 6 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။ 4၊ 7၊ 5 ကို တြိဂံပုံ Solid Line ၃ ကြောင်းဖြင့် ဆက်ပြီး Group B ရှိ 6 ကို Line မပါဘဲ အရောင်တူ Highlight လုပ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1&3၊ 3&5၊ 5&7၊ 7&9…</p><p><strong>Even:</strong> Rows 2&4၊ 4&6၊ 6&8၊ 8&10…</p><p>Odd ကို Row 1 မှ၊ Even ကို Row 2 မှ စတင်ပြီး နောက်အုပ်စုတိုင်း 2 Row စီ ရွှေ့ပါတယ်။ သက်ဆိုင်ရာ Row ၃ တန်း (စတင် Row၊ အလယ် Row၊ အဆုံး Row) အပြည့်ရှိမှ တွက်ချက်ပါတယ်။ အုပ်စုများသည် Row တစ်တန်းစီ ထပ်နေသည့်ပုံစံဖြင့် ဆက်သွားပါတယ်။ Match ဖြစ်သော Group A နှင့် Group B ကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး Match အုပ်စုအသစ်တိုင်းတွင် အရောင်များကို Loop လုပ်သုံးပါတယ်။</p>',
         100: "<p><strong>M100 တွင် Group A နှင့် Group B တို့၏ ပေါင်းလဒ်နောက်ဆုံးဂဏန်းများကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံးဂဏန်း (% 10) ကိုသာယူပြီး ရလဒ်တူညီလျှင် Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Ten digit + Row N+1 ၏ Unit digit + Row N+2 ၏ Ten digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၃ လုံးကို တြိဂံပုံ Solid Line ၃ ကြောင်းဖြင့် ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+3 ၏ Hundred digit + Row N+4 ၏ Hundred digit ကို ပေါင်းပြီး Solid Line တစ်ကြောင်းဖြင့် ဆက်ပါတယ်။</p><p><strong>ဥပမာ Rows 1–5 (866၊ 009၊ 514၊ 612၊ 077):</strong> Group A = 6 + 9 + 1 = 16 → 6။ Group B = 6 + 0 = 6။ 6 = 6 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–5၊ 6–10၊ 11–15၊ 16–20…</p><p><strong>Even:</strong> Rows 2–6၊ 7–11၊ 12–16၊ 17–21…</p><p>Odd ကို Row 1 မှ၊ Even ကို Row 2 မှ စတင်ပြီး နောက်အုပ်စုတိုင်း 5 Row စီ ရွှေ့ပါတယ်။ သက်ဆိုင်ရာ Row ၅ တန်း အပြည့်ရှိမှ တွက်ချက်ပါတယ်။ Match ဖြစ်သော Group A နှင့် Group B ကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး Match အုပ်စုအသစ်တိုင်းတွင် အရောင်များကို Loop လုပ်သုံးပါတယ်။</p>",
         99: "<p><strong>M99 တွင် Group A နှင့် Group B တို့၏ ပေါင်းလဒ်နောက်ဆုံးဂဏန်းများကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံး Unit digit ကိုသာယူပြီး ရလဒ်တူညီလျှင် Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Hundred digit + Row N+1 ၏ Ten digit + Row N+2 ၏ Ten digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၃ လုံးကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး တြိဂံပုံ Solid Line ၃ ကြောင်းဖြင့် ဆက်ပါတယ်။</p><p><strong>Group B:</strong> Row N+1 ၏ Hundred digit + Row N+2 ၏ Hundred digit ကို ပေါင်းပါတယ်။ ဂဏန်း ၂ လုံးကို Solid Line တစ်ကြောင်းဖြင့် ဆက်ပါတယ်။</p><p><strong>ဥပမာ Rows 1–3 (387၊ 770၊ 184):</strong> Group A = 3 + 7 + 8 = 18 → 8။ Group B = 7 + 1 = 8။ 8 = 8 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1–3၊ 5–7၊ 9–11၊ 13–15…</p><p><strong>Even:</strong> Rows 2–4၊ 6–8၊ 10–12، 14–16…</p><p>Odd ကို Row 1 မှ၊ Even ကို Row 2 မှ စတင်ပြီး နောက်အုပ်စုတိုင်း 4 Row စီ ရွှေ့ပါတယ်။ သက်ဆိုင်ရာ Row ၃ တန်း အပြည့်ရှိမှ တွက်ချက်ပါတယ်။ Match ဖြစ်သော Group A နှင့် Group B ကို အရောင်တစ်ရောင်တည်း Highlight လုပ်ပြီး Match အုပ်စုအသစ်တိုင်းတွင် အရောင်များကို Loop လုပ်သုံးပါတယ်။</p>",
         98: "<p><strong>M98 တွင် Group A နှင့် Group B တို့၏ ပေါင်းလဒ်နောက်ဆုံးဂဏန်းများကို နှိုင်းယှဉ်ပါတယ်။ ပေါင်းလဒ် 10 ကျော်ပါက နောက်ဆုံး Unit digit ကိုသာယူပြီး ရလဒ်တူညီလျှင် Match ဖြစ်ပါတယ်။</strong></p><p><strong>Group A:</strong> Row N ၏ Hundred digit + Row N ၏ Unit digit ကို ပေါင်းပါတယ်။ ထိုဂဏန်း ၂ လုံးကို ဆက်သည့် Solid Line တစ်ကြောင်းသည် ကြားရှိ Ten digit ကို မထိဘဲ ဖြတ်သန်းပါတယ်။</p><p><strong>Group B:</strong> Row N ၏ Ten digit + Row N+2 ၏ Hundred၊ Ten၊ Unit digits တို့ကို ပေါင်းပါတယ်။ ဂဏန်း ၄ လုံးကို အစဉ်လိုက် Solid Line ၃ ကြောင်းဖြင့် ဆက်ပါတယ်။</p><p><strong>ဥပမာ Rows 1 & 3 (495၊ 479):</strong> Group A = 4 + 5 = 9။ Group B = 9 + 4 + 7 + 9 = 29 → 9။ 9 = 9 ဖြစ်သောကြောင့် Match ဖြစ်ပါတယ်။</p><p><strong>Odd:</strong> Rows 1 & 3၊ 4 & 6၊ 7 & 9၊ 10 & 12… (ပထမအုပ်စုကို Row 1 မှစပြီး နောက်အုပ်စုတိုင်း Row 3 စီ ရွှေ့ပါတယ်။)</p><p><strong>Even:</strong> Rows 2 & 4၊ 5 & 7၊ 8 & 10၊ 11 & 13… (ပထမအုပ်စုကို Row 2 မှစပြီး နောက်အုပ်စုတိုင်း Row 3 စီ ရွှေ့ပါတယ်။)</p><p>Group A နှင့် Group B ရလဒ်တူညီသည့်အခါ အုပ်စုနှစ်ခုလုံးကို အရောင်တစ်ရောင်တည်းဖြင့် Highlight လုပ်ပြီး Match အုပ်စုအသစ်တိုင်းတွင် အရောင်များကို Loop လုပ်သုံးပါတယ်။ သက်ဆိုင်ရာ Row ၃ တန်း အပြည့်ရှိမှ တွက်ချက်ပါတယ်။</p>",
