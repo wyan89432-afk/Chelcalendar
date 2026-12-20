@@ -4289,6 +4289,85 @@ function calcM109(all, startIdx) {
     return results;
 }
 
+// ========== M112 LOGIC ==========
+// Group A: Row N Hundred + Row N+2 Hundred + Row N+3 Unit (highlight only).
+// Group B: Row N+1 Hundred + Row N+1 Ten (connect with one line).
+// Compare final digits of both sums; advance four rows per check.
+function analyzeM112(numbers) {
+    const options = {
+        eachMatchIsGroup: true,
+        showCalculations: true,
+        multiColorHighlights: true,
+        groupedColors: false,
+        reportShowText: 'Show Calculate Report',
+        reportHideText: 'Hide Calculate Report',
+        logicShowText: 'View Table Logic',
+        logicHideText: 'Hide Table Logic'
+    };
+    let html = '<div class="split-tables">';
+    html += renderWithArrows(numbers, calcM112(numbers, 0), 'odd',
+        'M112 Table - Odd (Rows 1–4; 5–8; 9–12; 13–16...)', options);
+    html += renderWithArrows(numbers, calcM112(numbers, 1), 'even',
+        'M112 Table - Even (Rows 2–5; 6–9; 10–13; 14–17...)', options);
+    html += '</div>';
+    m112Container.innerHTML = html;
+}
+
+function calcM112(all, startIdx) {
+    const HUNDRED = 0, TEN = 1, UNIT = 2;
+    const results = [];
+    for (let n = startIdx; n + 3 < all.length; n += 4) {
+        const groupADigits = [
+            parseInt(all[n][HUNDRED], 10),
+            parseInt(all[n + 2][HUNDRED], 10),
+            parseInt(all[n + 3][UNIT], 10)
+        ];
+        const groupBDigits = [
+            parseInt(all[n + 1][HUNDRED], 10),
+            parseInt(all[n + 1][TEN], 10)
+        ];
+        const sumA = groupADigits.reduce((total, digit) => total + digit, 0);
+        const sumB = groupBDigits.reduce((total, digit) => total + digit, 0);
+        const resultA = sumA % 10, resultB = sumB % 10;
+        const isMatch = resultA === resultB;
+        results.push({
+            isMatch,
+            calculation: {
+                groupLabel: 'Rows ' + (n + 1) + '–' + (n + 4),
+                detailLines: [
+                    'Group A: Row ' + (n + 1) + ' Hundred ' + groupADigits[0] +
+                        ' + Row ' + (n + 3) + ' Hundred ' + groupADigits[1] +
+                        ' + Row ' + (n + 4) + ' Unit ' + groupADigits[2] +
+                        ' = ' + sumA + ' → ' + resultA,
+                    'Group B: Row ' + (n + 2) + ' Hundred ' + groupBDigits[0] +
+                        ' + Row ' + (n + 2) + ' Ten ' + groupBDigits[1] +
+                        ' = ' + sumB + ' → ' + resultB,
+                    resultA + (isMatch ? ' = ' : ' ≠ ') + resultB +
+                        ' → ' + (isMatch ? 'MATCH' : 'No match')
+                ],
+                leftLabel: 'Group A', leftDigits: groupADigits,
+                leftSum: sumA, leftResult: resultA,
+                rightLabel: 'Group B', rightDigits: groupBDigits,
+                rightSum: sumB, rightResult: resultB
+            },
+            highlights: [
+                {row: n, digit: HUNDRED},
+                {row: n + 2, digit: HUNDRED},
+                {row: n + 3, digit: UNIT},
+                {row: n + 1, digit: HUNDRED},
+                {row: n + 1, digit: TEN}
+            ],
+            arrows: [
+                // Group A is highlighted as one group, without connector lines.
+                // Group B uses one line to connect its two digits.
+                {startRow: n + 1, startDigit: HUNDRED, endRow: n + 1, endDigit: TEN}
+            ]
+        });
+    }
+    return results;
+}
+
+
 // ========== M113 LOGIC ==========
 // Group A: Row N Hundred + Row N+2 Ten + Row N+3 Hundred (triangle connectors).
 // Group B: Row N Ten + Row N+3 Ten (highlight only).
